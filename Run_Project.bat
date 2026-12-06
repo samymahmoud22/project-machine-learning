@@ -1,5 +1,5 @@
 @echo off
-title Smart Botanical ML Classifier - MET Computer Science
+title Iris Flower Classifier
 cd /d "%~dp0"
 
 if exist "C:\Users\Hp\AppData\Local\Programs\Python\Python313\pythonw.exe" (

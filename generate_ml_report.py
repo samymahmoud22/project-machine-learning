@@ -1,9 +1,6 @@
 """
-=============================================================================
-Academic & Business Project Report Generator (.docx)
-Course: Machine Learning 2026 — Assoc. Prof. Mohamed Abd Elfattah (MET CS)
-Includes Full 8 Diagrams, Multi-Metric Benchmarks, Economic ROI & Stakeholders
-=============================================================================
+Project Report Generator (.docx)
+Iris Flower Species Classification and Model Comparison
 """
 
 import os
@@ -38,10 +35,9 @@ def add_figure(doc, img_path, caption_text, width_in=6.0):
 
 
 def create_report():
-    print("Generating comprehensive academic & economic Word report...")
     engine = IrisMLEngine()
     viz_dir = os.path.join(BASE_DIR, "visualizations")
-    if not os.path.exists(os.path.join(viz_dir, "economic_roi_and_roc.png")):
+    if not os.path.exists(os.path.join(viz_dir, "roc_curves.png")):
         engine.generate_all_plots(viz_dir)
 
     doc = Document()
@@ -51,72 +47,55 @@ def create_report():
         s.left_margin = Inches(0.9)
         s.right_margin = Inches(0.9)
 
-    # Title Header
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_title = p_title.add_run("ACADEMIC & BUSINESS IMPACT PROJECT REPORT\n")
-    r_title.font.size = Pt(21)
+    r_title = p_title.add_run("IRIS FLOWER SPECIES CLASSIFICATION REPORT\n")
+    r_title.font.size = Pt(20)
     r_title.font.bold = True
     r_title.font.color.rgb = RGBColor(31, 106, 165)
 
-    p_sub = doc.add_paragraph()
-    p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_sub = p_sub.add_run(
-        "Course: Machine Learning 2026 | Computer Science Department (MET)\n"
-        "Instructor: Assoc. Prof. Mohamed Abd Elfattah\n"
-    )
-    r_sub.font.size = Pt(11.5)
-    r_sub.font.bold = True
-    r_sub.font.color.rgb = RGBColor(90, 90, 90)
-
     p_proj = doc.add_paragraph()
     p_proj.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_proj = p_proj.add_run(
-        "Automated Botanical Iris Classification, Multi-Model Benchmarking & AgriTech Economic ROI System\n"
-    )
-    r_proj.font.size = Pt(14)
+    r_proj = p_proj.add_run("Morphological Analysis and Multi-Model Evaluation\n")
+    r_proj.font.size = Pt(13)
     r_proj.font.bold = True
-    r_proj.font.color.rgb = RGBColor(43, 138, 62)
+    r_proj.font.color.rgb = RGBColor(80, 80, 80)
 
-    doc.add_paragraph("—" * 60)
-
-    # 1. Executive Summary
-    doc.add_heading("1. Executive Summary & Project Vision", level=1)
+    # 1. Overview
+    doc.add_heading("1. Project Overview", level=1)
     doc.add_paragraph(
-        "This project delivers an end-to-end supervised Machine Learning classification system accompanied by an "
-        "interactive bilingual Desktop GUI and a quantitative Economic & Stakeholder ROI model. Using the benchmark "
-        "UCI Iris morphological dataset (150 specimens across 3 botanical species), the system trains and compares "
-        "five foundational classifiers: Random Forest, Decision Tree (Gini), K-Nearest Neighbors (KNN), Logistic "
-        "Regression, and Gaussian Naïve Bayes."
+        "This report documents an end-to-end classification system built on the UCI Iris flower dataset "
+        "(150 samples across three species: Iris Setosa, Iris Versicolor, and Iris Virginica). "
+        "Five classification models are trained, evaluated, and compared using stratified train-test splitting "
+        "(80% training, 20% testing) and 5-fold stratified cross-validation: Random Forest, Decision Tree, "
+        "K-Nearest Neighbors (KNN), Logistic Regression, and Gaussian Naive Bayes."
     )
 
     # 2. Exploratory Data Analysis
-    doc.add_heading("2. Dataset Exploration & Correlation Structure", level=1)
+    doc.add_heading("2. Dataset Exploration and Feature Correlations", level=1)
     doc.add_paragraph(
-        "Each specimen is characterized by four continuous morphological dimensions (Sepal Length, Sepal Width, "
-        "Petal Length, and Petal Width in cm) across three balanced classes (50 samples each: Iris Setosa, Iris "
-        "Versicolor, and Iris Virginica). Petal Length and Petal Width exhibit a 0.96 Pearson correlation and "
-        "provide near-linear separability for Setosa and strong discriminative boundaries between Versicolor and Virginica."
+        "Each flower sample includes four continuous measurements in centimeters: Sepal Length, Sepal Width, "
+        "Petal Length, and Petal Width. Petal Length and Petal Width show a strong positive correlation (0.96) "
+        "and provide clear class separation across the three species."
     )
     add_figure(doc, os.path.join(viz_dir, "feature_distributions.png"),
-               "Figure 1: Morphological feature boxplots and specimen distributions across species.", 5.9)
+               "Figure 1: Feature distributions across the three Iris species.", 5.9)
     add_figure(doc, os.path.join(viz_dir, "correlation_heatmap.png"),
-               "Figure 2: Annotated Pearson correlation matrix of morphological features.", 5.2)
+               "Figure 2: Feature correlation matrix.", 5.2)
 
-    # 3. Theoretical Formulation & Decision Boundaries
-    doc.add_heading("3. Decision Tree Architecture & 2D Decision Regions", level=1)
+    # 3. Decision Tree & Decision Boundaries
+    doc.add_heading("3. Decision Tree Rules and 2D Decision Regions", level=1)
     doc.add_paragraph(
-        "Following Lecture 4 & Lecture 5 principles, Decision Trees partition feature space by minimizing Gini Impurity "
-        "Gini(D) = 1 - Σ(p_i)², while Random Forest aggregates 100 bootstrap trees to reduce variance. Below are the "
-        "exact learned tree rules and 2D decision boundaries in petal space."
+        "The Decision Tree classifier splits nodes by minimizing Gini Impurity, while Random Forest combines "
+        "100 decision trees to improve stability and generalization."
     )
     add_figure(doc, os.path.join(viz_dir, "decision_tree_architecture.png"),
-               "Figure 3: Complete trained Decision Tree split hierarchy (max_depth=4).", 6.1)
+               "Figure 3: Trained Decision Tree hierarchy.", 6.1)
     add_figure(doc, os.path.join(viz_dir, "decision_boundaries_2d.png"),
-               "Figure 4: 2D classification decision boundaries (Decision Tree vs. Random Forest).", 6.1)
+               "Figure 4: 2D decision boundaries in petal feature space.", 6.1)
 
-    # 4. Comprehensive Metrics Table
-    doc.add_heading("4. Multi-Model Evaluation Metrics & Cross-Validation", level=1)
+    # 4. Evaluation Metrics
+    doc.add_heading("4. Model Evaluation Metrics", level=1)
     table = doc.add_table(rows=1, cols=7)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     headers = ["Model", "Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC", "5-Fold CV"]
@@ -136,42 +115,23 @@ def create_report():
         row[3].text = f"{res['recall']*100:.2f}%"
         row[4].text = f"{res['f1_score']*100:.2f}%"
         row[5].text = f"{res['roc_auc']*100:.2f}%"
-        row[6].text = f"{res['cv_mean']*100:.2f}% ±{res['cv_std']*100:.2f}%"
+        row[6].text = f"{res['cv_mean']*100:.2f}% +/- {res['cv_std']*100:.2f}%"
         for c in row:
             c.paragraphs[0].runs[0].font.size = Pt(9)
 
     doc.add_paragraph()
     add_figure(doc, os.path.join(viz_dir, "model_benchmarking.png"),
-               "Figure 5: Comparative multi-metric bar chart across all five trained classifiers.", 6.0)
+               "Figure 5: Performance comparison across all five models.", 6.0)
     add_figure(doc, os.path.join(viz_dir, "confusion_matrices.png"),
-               "Figure 6: Holdout test set confusion matrices (N=30 stratified samples).", 6.1)
+               "Figure 6: Confusion matrices on the holdout test set (N=30).", 6.1)
+    add_figure(doc, os.path.join(viz_dir, "roc_curves.png"),
+               "Figure 7: Multi-class ROC curves comparison.", 5.6)
     add_figure(doc, os.path.join(viz_dir, "feature_importance.png"),
-               "Figure 7: Feature importance comparison confirming Petal dominance (>95%).", 5.5)
-
-    # 5. Economic, Investment & Stakeholder Analysis
-    doc.add_heading("5. Economic Dimension, Investment ROI & Stakeholders", level=1)
-    econ = engine.calculate_economic_impact(annual_samples=50000)
-    doc.add_paragraph(
-        "Beyond academic metrics, automated morphological classification directly addresses quality-control bottlenecks "
-        "in commercial nurseries, botanical seed banks, and pharmaceutical/essential-oil extraction lines:\n"
-        f"• Annual Sorting Volume Simulated: {econ['annual_samples']:,} specimens/year\n"
-        f"• Traditional Manual Sorting + Human Error Cost (14% misgrading): ${econ['total_manual_cost_usd']:,.2f}/year\n"
-        f"• Automated ML Grading + Residual Error Cost (3.33%): ${econ['total_ai_cost_usd']:,.2f}/year\n"
-        f"• Net Annual Operational Savings: ${econ['annual_savings_usd']:,.2f}/year ({econ['cost_reduction_pct']}% cost reduction)\n"
-        f"• Estimated Deployment Investment (CAPEX): ${econ['system_investment_usd']:,.2f}\n"
-        f"• First-Year Return on Investment (ROI): {econ['roi_percent']:,.1f}% (Payback Period: {econ['payback_months']:.2f} months)\n\n"
-        "Key Stakeholders:\n"
-        "1. Agribusiness Investors & Nursery Owners: Maximize profit margins and achieve rapid capital payback (< 1 month).\n"
-        "2. Pharmaceutical & Cosmetic Supply Chains: Guarantee botanical raw material purity and prevent batch contamination.\n"
-        "3. Quality-Control Agronomists: Utilize a zero-code bilingual GUI with instant consensus across 5 AI models.\n"
-        "4. Academic & R&D Institutions: Bridge theoretical supervised learning with measurable industrial KPIs."
-    )
-    add_figure(doc, os.path.join(viz_dir, "economic_roi_and_roc.png"),
-               "Figure 8: Multi-class ROC-AUC curves alongside annual Economic Cost & ROI simulation.", 6.1)
+               "Figure 8: Feature importance comparison (Decision Tree vs. Random Forest).", 5.5)
 
     out_file = os.path.join(BASE_DIR, "ML_Project_Report.docx")
     doc.save(out_file)
-    print(f"Report saved successfully to: {out_file}")
+    print(f"Saved report: {out_file}")
     return out_file
 
 

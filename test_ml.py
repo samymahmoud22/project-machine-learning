@@ -1,8 +1,5 @@
 """
-=============================================================================
-Unit & Integration Test Suite for Upgraded Iris ML & Economic ROI System
-Course: Machine Learning 2026 (MET CS)
-=============================================================================
+Unit Tests for Iris Classification System
 """
 
 import unittest
@@ -40,12 +37,6 @@ class TestIrisMLSystem(unittest.TestCase):
         self.assertGreaterEqual(pred["confidence"], 90.0)
         self.assertEqual(len(pred["consensus"]), 5)
 
-    def test_economic_roi_simulation(self):
-        econ = self.engine.calculate_economic_impact(annual_samples=50000)
-        self.assertGreater(econ["annual_savings_usd"], 50000)
-        self.assertGreater(econ["roi_percent"], 500)
-        self.assertLess(econ["payback_months"], 3.0)
-
     def test_eight_diagrams_and_exports_exist(self):
         viz_dir = os.path.join(BASE_DIR, "visualizations")
         expected = [
@@ -56,7 +47,7 @@ class TestIrisMLSystem(unittest.TestCase):
             "confusion_matrices.png",
             "feature_importance.png",
             "decision_boundaries_2d.png",
-            "economic_roi_and_roc.png",
+            "roc_curves.png",
             "metrics_summary.csv",
             "metrics_summary.json"
         ]

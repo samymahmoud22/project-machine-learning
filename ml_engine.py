@@ -1,10 +1,6 @@
 """
-=============================================================================
-Machine Learning Engine: Iris Botanical Species Classification,
-Multi-Model Benchmarking & Economic ROI Simulation
-Course: Machine Learning 2026 (MET - Computer Science)
-Models: Decision Tree, Random Forest, K-Nearest Neighbors, Logistic Regression, Naive Bayes
-=============================================================================
+Iris Flower Classification Engine & Model Benchmarking
+Models: Random Forest, Decision Tree, K-Nearest Neighbors, Logistic Regression, Gaussian Naive Bayes
 """
 
 import os
@@ -43,32 +39,13 @@ class IrisMLEngine:
             "Petal Length (cm)",
             "Petal Width (cm)"
         ]
-        self.arabic_feature_names = [
-            "طول السبلة - Sepal Length (cm)",
-            "عرض السبلة - Sepal Width (cm)",
-            "طول البتلة - Petal Length (cm)",
-            "عرض البتلة - Petal Width (cm)"
-        ]
         self.target_names = list(self.iris_raw.target_names)
         self.target_display_names = ["Iris Setosa", "Iris Versicolor", "Iris Virginica"]
 
-        # DataFrame preparation
         self.df = pd.DataFrame(self.iris_raw.data, columns=self.feature_names)
         self.df["target"] = self.iris_raw.target
         self.df["species"] = self.df["target"].map(lambda idx: self.target_display_names[idx])
 
-        # Feature min/max/mean stats for user guidance
-        self.feature_stats = {}
-        for i, key in enumerate(self.feature_names):
-            col = self.iris_raw.data[:, i]
-            self.feature_stats[key] = {
-                "min": float(np.min(col)),
-                "max": float(np.max(col)),
-                "mean": float(np.mean(col)),
-                "std": float(np.std(col))
-            }
-
-        # Stratified 80/20 Train-Test Split
         self.X_train, self.X_test, self.y_train, self.y_test = train_test_split(
             self.iris_raw.data,
             self.iris_raw.target,
@@ -77,16 +54,13 @@ class IrisMLEngine:
             stratify=self.iris_raw.target
         )
 
-        # Scaler for distance & linear models (KNN, Logistic Regression)
         self.scaler = StandardScaler()
         self.X_train_scaled = self.scaler.fit_transform(self.X_train)
         self.X_test_scaled = self.scaler.transform(self.X_test)
 
-        # 2D PCA for visual decision boundary & cluster mapping
         self.pca = PCA(n_components=2, random_state=42)
         self.X_pca = self.pca.fit_transform(self.scaler.transform(self.iris_raw.data))
 
-        # Models dictionary
         self.models = {
             "Random Forest": RandomForestClassifier(n_estimators=100, max_depth=4, random_state=42),
             "Decision Tree": DecisionTreeClassifier(criterion="gini", max_depth=4, random_state=42),
@@ -103,7 +77,6 @@ class IrisMLEngine:
         return model_name in ["K-Nearest Neighbors", "Logistic Regression"]
 
     def train_all(self):
-        """Train all models and record comprehensive evaluation metrics."""
         cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
         y_test_bin = label_binarize(self.y_test, classes=[0, 1, 2])
 
@@ -164,7 +137,6 @@ class IrisMLEngine:
             }
 
     def predict_sample(self, sepal_len, sepal_wid, petal_len, petal_wid, model_name="Random Forest"):
-        """Classify a single flower specimen and return probabilities + all-model consensus."""
         if model_name not in self.trained_models:
             model_name = "Random Forest"
 
@@ -184,7 +156,6 @@ class IrisMLEngine:
 
         confidence = probs[pred_idx] * 100.0
 
-        # Consensus across all 5 models
         consensus = {}
         for m_name, m_clf in self.trained_models.items():
             m_in = sample_scaled if self._uses_scaling(m_name) else sample
@@ -211,7 +182,6 @@ class IrisMLEngine:
         }
 
     def get_random_real_sample(self):
-        """Pick a random real specimen from the dataset for quick user testing."""
         idx = int(np.random.randint(0, len(self.df)))
         row = self.df.iloc[idx]
         return {
@@ -223,53 +193,13 @@ class IrisMLEngine:
             "actual_species": str(row["species"])
         }
 
-    def calculate_economic_impact(self, annual_samples=50000, manual_cost_per_sample=0.45,
-                                  ai_cost_per_sample=0.04, error_penalty_usd=12.0,
-                                  system_investment_usd=4500.0):
-        """
-        Simulate the Economic & Investment (ROI) impact of deploying this ML grading system
-        in botanical nurseries, essential-oil extraction, and agricultural quality control.
-        """
-        manual_error_rate = 0.14  # 14% human fatigue/visual overlap error on Versicolor vs Virginica
-        best_acc = max(m["accuracy"] for m in self.evaluation_results.values())
-        ai_error_rate = max(0.01, 1.0 - best_acc)  # ~3.33% error rate
-
-        manual_labor_cost = annual_samples * manual_cost_per_sample
-        manual_error_cost = annual_samples * manual_error_rate * error_penalty_usd
-        total_manual_cost = manual_labor_cost + manual_error_cost
-
-        ai_operating_cost = annual_samples * ai_cost_per_sample
-        ai_error_cost = annual_samples * ai_error_rate * error_penalty_usd
-        total_ai_cost = ai_operating_cost + ai_error_cost
-
-        annual_savings = total_manual_cost - total_ai_cost
-        net_first_year_benefit = annual_savings - system_investment_usd
-        roi_percent = (net_first_year_benefit / system_investment_usd) * 100.0 if system_investment_usd > 0 else 0.0
-        payback_months = (system_investment_usd / annual_savings) * 12.0 if annual_savings > 0 else 0.0
-
-        return {
-            "annual_samples": annual_samples,
-            "manual_error_rate_pct": manual_error_rate * 100.0,
-            "ai_error_rate_pct": ai_error_rate * 100.0,
-            "total_manual_cost_usd": round(total_manual_cost, 2),
-            "total_ai_cost_usd": round(total_ai_cost, 2),
-            "annual_savings_usd": round(annual_savings, 2),
-            "system_investment_usd": round(system_investment_usd, 2),
-            "net_first_year_usd": round(net_first_year_benefit, 2),
-            "roi_percent": round(roi_percent, 1),
-            "payback_months": round(payback_months, 2),
-            "cost_reduction_pct": round((annual_savings / total_manual_cost) * 100.0, 1)
-        }
-
     def get_feature_importances(self, model_name="Decision Tree"):
-        """Retrieve normalized feature importances for tree-based models."""
         clf = self.trained_models.get(model_name)
         if hasattr(clf, "feature_importances_"):
             return dict(zip(self.display_feature_names, [float(v) for v in clf.feature_importances_]))
         return {}
 
     def export_metrics_files(self, output_dir="visualizations"):
-        """Export structured CSV and JSON metrics tables for easy reporting."""
         os.makedirs(output_dir, exist_ok=True)
         rows = []
         for name, res in self.evaluation_results.items():
@@ -295,8 +225,7 @@ class IrisMLEngine:
         payload = {
             "models_benchmark": rows,
             "feature_importance_decision_tree": self.get_feature_importances("Decision Tree"),
-            "feature_importance_random_forest": self.get_feature_importances("Random Forest"),
-            "economic_impact_50k_samples": self.calculate_economic_impact()
+            "feature_importance_random_forest": self.get_feature_importances("Random Forest")
         }
         with open(json_path, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2, ensure_ascii=False)
@@ -304,7 +233,6 @@ class IrisMLEngine:
         return csv_path, json_path
 
     def generate_all_plots(self, output_dir="visualizations"):
-        """Generate 8 high-resolution academic & business presentation diagrams."""
         base_dir = os.path.dirname(os.path.abspath(__file__))
         if not os.path.isabs(output_dir):
             output_dir = os.path.join(base_dir, output_dir)
@@ -315,9 +243,9 @@ class IrisMLEngine:
         saved_files = {}
         palette = {"Iris Setosa": "#2b8a3e", "Iris Versicolor": "#1f6aa5", "Iris Virginica": "#d9480f"}
 
-        # 1. Feature Distributions / Boxplot + Stripplot
+        # 1. Feature Distributions
         fig, axes = plt.subplots(2, 2, figsize=(11, 8))
-        fig.suptitle("1. Iris Morphological Feature Distributions by Species", fontsize=15, fontweight="bold", y=0.98)
+        fig.suptitle("Iris Feature Distributions by Species", fontsize=15, fontweight="bold", y=0.98)
 
         for idx, col in enumerate(self.feature_names):
             ax = axes[idx // 2, idx % 2]
@@ -325,7 +253,7 @@ class IrisMLEngine:
             sns.stripplot(data=self.df, x="species", y=col, color="#212529", alpha=0.45, size=4, jitter=True, ax=ax)
             ax.set_title(self.display_feature_names[idx], fontsize=12, fontweight="bold")
             ax.set_xlabel("")
-            ax.set_ylabel("Measurement (cm)")
+            ax.set_ylabel("cm")
 
         plt.tight_layout()
         path1 = os.path.join(output_dir, "feature_distributions.png")
@@ -333,7 +261,7 @@ class IrisMLEngine:
         plt.close()
         saved_files["feature_distributions"] = path1
 
-        # 2. Correlation Heatmap (Full Symmetric Annotated Matrix)
+        # 2. Correlation Heatmap
         plt.figure(figsize=(8.5, 6.5))
         numeric_df = self.df[self.feature_names]
         corr = numeric_df.corr()
@@ -342,14 +270,14 @@ class IrisMLEngine:
             xticklabels=self.display_feature_names, yticklabels=self.display_feature_names,
             vmin=-1, vmax=1, linewidths=1, annot_kws={"size": 12, "weight": "bold"}
         )
-        plt.title("2. Feature Correlation Matrix (Morphological Relationships)", fontsize=13, fontweight="bold", pad=15)
+        plt.title("Feature Correlation Matrix", fontsize=13, fontweight="bold", pad=15)
         plt.tight_layout()
         path2 = os.path.join(output_dir, "correlation_heatmap.png")
         plt.savefig(path2, dpi=300)
         plt.close()
         saved_files["correlation_heatmap"] = path2
 
-        # 3. Decision Tree Architecture
+        # 3. Decision Tree Structure
         plt.figure(figsize=(14, 8))
         dt_model = self.trained_models["Decision Tree"]
         plot_tree(
@@ -361,14 +289,14 @@ class IrisMLEngine:
             fontsize=10,
             precision=2
         )
-        plt.title("3. Trained Decision Tree Classifier (Gini Impurity Thresholds)", fontsize=15, fontweight="bold", pad=15)
+        plt.title("Decision Tree Structure (Gini Impurity)", fontsize=15, fontweight="bold", pad=15)
         plt.tight_layout()
         path3 = os.path.join(output_dir, "decision_tree_architecture.png")
         plt.savefig(path3, dpi=300)
         plt.close()
         saved_files["decision_tree"] = path3
 
-        # 4. Model Benchmarking Comparison Bar Chart (Accuracy, F1, ROC-AUC, 5-Fold CV)
+        # 4. Model Comparison Bar Chart
         models = list(self.evaluation_results.keys())
         accuracies = [self.evaluation_results[m]["accuracy"] * 100 for m in models]
         f1_scores = [self.evaluation_results[m]["f1_score"] * 100 for m in models]
@@ -380,12 +308,12 @@ class IrisMLEngine:
 
         fig, ax = plt.subplots(figsize=(12.5, 6.2))
         b1 = ax.bar(x - 1.5 * width, accuracies, width, label="Test Accuracy (%)", color="#1f6aa5")
-        b2 = ax.bar(x - 0.5 * width, f1_scores, width, label="Macro F1-Score (%)", color="#2b8a3e")
-        b3 = ax.bar(x + 0.5 * width, cv_means, width, label="5-Fold CV Mean (%)", color="#e67700")
-        b4 = ax.bar(x + 1.5 * width, roc_aucs, width, label="ROC-AUC OvR (%)", color="#7048e8")
+        b2 = ax.bar(x - 0.5 * width, f1_scores, width, label="F1-Score (%)", color="#2b8a3e")
+        b3 = ax.bar(x + 0.5 * width, cv_means, width, label="5-Fold CV (%)", color="#e67700")
+        b4 = ax.bar(x + 1.5 * width, roc_aucs, width, label="ROC-AUC (%)", color="#7048e8")
 
         ax.set_ylabel("Score (%)", fontsize=12, fontweight="bold")
-        ax.set_title("4. Multi-Model Performance Benchmarking Across Key Metrics", fontsize=14, fontweight="bold")
+        ax.set_title("Model Performance Comparison", fontsize=14, fontweight="bold")
         ax.set_xticks(x)
         ax.set_xticklabels(models, fontsize=10.5, fontweight="bold")
         ax.set_ylim(85, 103.5)
@@ -407,7 +335,7 @@ class IrisMLEngine:
         plt.close()
         saved_files["model_benchmarking"] = path4
 
-        # 5. Combined Confusion Matrices
+        # 5. Confusion Matrices
         fig, axes = plt.subplots(2, 3, figsize=(15, 9))
         axes = axes.flatten()
 
@@ -420,31 +348,30 @@ class IrisMLEngine:
             )
             ax.set_title(f"{name}\nAcc: {metrics['accuracy']*100:.1f}% | F1: {metrics['f1_score']*100:.1f}%",
                          fontsize=11, fontweight="bold")
-            ax.set_xlabel("Predicted Species")
-            ax.set_ylabel("Actual Species")
+            ax.set_xlabel("Predicted")
+            ax.set_ylabel("Actual")
 
         axes[5].axis("off")
         axes[5].text(
             0.5, 0.5,
-            "Stratified Test Set Summary\n"
-            "───────────────────────\n"
-            "• Total Test Samples: 30\n"
-            "• Setosa: 10 (100% Recall)\n"
-            "• Versicolor: 10\n"
-            "• Virginica: 10\n\n"
+            "Test Set Summary (N = 30)\n"
+            "-------------------------\n"
+            "Setosa: 10 samples\n"
+            "Versicolor: 10 samples\n"
+            "Virginica: 10 samples\n\n"
             "Best Test Accuracy: 96.67%\n"
-            "Best 5-Fold CV: 97.33% (KNN)",
+            "Best 5-Fold CV: 97.33%",
             ha="center", va="center", fontsize=11.5,
             bbox=dict(boxstyle="round,pad=0.8", facecolor="#f1f3f5", edgecolor="#adb5bd")
         )
-        plt.suptitle("5. Confusion Matrices Across All 5 Models (Holdout Test Set N=30)", fontsize=15, fontweight="bold")
+        plt.suptitle("Confusion Matrices Across All Models", fontsize=15, fontweight="bold")
         plt.tight_layout()
         path5 = os.path.join(output_dir, "confusion_matrices.png")
         plt.savefig(path5, dpi=300)
         plt.close()
         saved_files["confusion_matrices"] = path5
 
-        # 6. Feature Importance Comparison
+        # 6. Feature Importance
         dt_imp = self.get_feature_importances("Decision Tree")
         rf_imp = self.get_feature_importances("Random Forest")
 
@@ -455,9 +382,9 @@ class IrisMLEngine:
         b_rf = ax.barh(y_pos + h/2, [rf_imp[f] * 100 for f in self.display_feature_names], h, label="Random Forest", color="#1f6aa5")
         ax.set_yticks(y_pos)
         ax.set_yticklabels(self.display_feature_names, fontsize=11, fontweight="bold")
-        ax.set_xlabel("Relative Importance (%)", fontsize=11, fontweight="bold")
+        ax.set_xlabel("Importance (%)", fontsize=11, fontweight="bold")
         ax.set_xlim(0, 68)
-        ax.set_title("6. Morphological Feature Importance (Gini Impurity Reduction)", fontsize=13, fontweight="bold")
+        ax.set_title("Feature Importance Comparison", fontsize=13, fontweight="bold")
         ax.legend()
 
         for bars in [b_dt, b_rf]:
@@ -472,7 +399,7 @@ class IrisMLEngine:
         plt.close()
         saved_files["feature_importance"] = path6
 
-        # 7. NEW: 2D Petal Space Decision Boundaries (Random Forest vs Decision Tree)
+        # 7. 2D Decision Boundaries
         fig, axes = plt.subplots(1, 2, figsize=(13, 5.5))
         X_petal = self.iris_raw.data[:, 2:4]
         y_all = self.iris_raw.target
@@ -496,72 +423,44 @@ class IrisMLEngine:
             ax.set_ylabel("Petal Width (cm)", fontsize=11)
             ax.legend(loc="upper left")
 
-        plt.suptitle("7. 2D Decision Boundaries in Petal Feature Space", fontsize=14, fontweight="bold")
+        plt.suptitle("2D Decision Boundaries (Petal Space)", fontsize=14, fontweight="bold")
         plt.tight_layout()
         path7 = os.path.join(output_dir, "decision_boundaries_2d.png")
         plt.savefig(path7, dpi=300)
         plt.close()
         saved_files["decision_boundaries"] = path7
 
-        # 8. NEW: Multi-Model ROC-AUC & Economic ROI Impact Dashboard
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.6))
-
-        # Left subplot: Macro-averaged ROC curves across models
+        # 8. Multi-Class ROC Curves (Pure Technical Diagram)
+        plt.figure(figsize=(8.5, 6.0))
         y_test_bin = label_binarize(self.y_test, classes=[0, 1, 2])
         colors_roc = ["#1f6aa5", "#2b8a3e", "#e67700", "#7048e8", "#d9480f"]
         for (m_name, res), col in zip(self.evaluation_results.items(), colors_roc):
             fpr, tpr, _ = roc_curve(y_test_bin.ravel(), res["y_proba"].ravel())
             roc_val = auc(fpr, tpr)
-            ax1.plot(fpr, tpr, lw=2.2, color=col, label=f"{m_name} (AUC = {roc_val:.3f})")
+            plt.plot(fpr, tpr, lw=2.3, color=col, label=f"{m_name} (AUC = {roc_val:.3f})")
 
-        ax1.plot([0, 1], [0, 1], "k--", lw=1.2, alpha=0.6, label="Random Baseline (0.500)")
-        ax1.set_title("8A. Multi-Class Micro-Averaged ROC Curves", fontsize=12.5, fontweight="bold")
-        ax1.set_xlabel("False Positive Rate (1 - Specificity)", fontsize=11)
-        ax1.set_ylabel("True Positive Rate (Sensitivity)", fontsize=11)
-        ax1.legend(loc="lower right", fontsize=9)
-
-        # Right subplot: Economic Cost Comparison & Cumulative Savings
-        econ = self.calculate_economic_impact(annual_samples=50000)
-        categories = ["Manual Botanical\nSorting (Current)", "Automated ML\nClassifier (Proposed)", "Net Annual\nSavings"]
-        values = [econ["total_manual_cost_usd"], econ["total_ai_cost_usd"], econ["annual_savings_usd"]]
-        bar_colors = ["#e03131", "#1f6aa5", "#2b8a3e"]
-
-        bars = ax2.bar(categories, values, color=bar_colors, width=0.52)
-        ax2.set_title(f"8B. Economic Impact & ROI (50,000 Samples/Yr | ROI: {econ['roi_percent']:.0f}%)",
-                      fontsize=12.5, fontweight="bold")
-        ax2.set_ylabel("Annual Cost / Savings (USD $)", fontsize=11)
-        ax2.set_ylim(0, max(values) * 1.18)
-
-        for b in bars:
-            v = b.get_height()
-            ax2.annotate(f"${v:,.0f}", xy=(b.get_x() + b.get_width()/2, v),
-                         xytext=(0, 5), textcoords="offset points", ha="center", fontweight="bold", fontsize=11)
-
+        plt.plot([0, 1], [0, 1], "k--", lw=1.2, alpha=0.6, label="Random Baseline (0.500)")
+        plt.title("Multi-Class ROC Curves Comparison", fontsize=14, fontweight="bold")
+        plt.xlabel("False Positive Rate", fontsize=11)
+        plt.ylabel("True Positive Rate", fontsize=11)
+        plt.legend(loc="lower right", fontsize=10)
         plt.tight_layout()
-        path8 = os.path.join(output_dir, "economic_roi_and_roc.png")
+        path8 = os.path.join(output_dir, "roc_curves.png")
         plt.savefig(path8, dpi=300)
         plt.close()
-        saved_files["economic_roi_and_roc"] = path8
+        saved_files["roc_curves"] = path8
 
-        # Also export CSV/JSON metrics
         self.export_metrics_files(output_dir)
-
         return saved_files
 
 
 if __name__ == "__main__":
-    print("Running Upgraded IrisMLEngine...")
     engine = IrisMLEngine()
     for name, res in engine.evaluation_results.items():
         print(
-            f"[{name:21s}] Acc: {res['accuracy']*100:5.2f}% | "
+            f"{name:22s} | Acc: {res['accuracy']*100:5.2f}% | "
             f"F1: {res['f1_score']*100:5.2f}% | "
             f"ROC-AUC: {res['roc_auc']*100:5.2f}% | "
-            f"5-Fold CV: {res['cv_mean']*100:5.2f}% (±{res['cv_std']*100:4.2f}%)"
+            f"5-Fold CV: {res['cv_mean']*100:5.2f}%"
         )
-    econ = engine.calculate_economic_impact()
-    print("\nEconomic Simulation (50,000 Samples/yr):", econ)
-    plots = engine.generate_all_plots()
-    print(f"\nGenerated {len(plots)} high-resolution diagrams:")
-    for k, v in plots.items():
-        print(f"  - {k}: {v}")
+    engine.generate_all_plots()
